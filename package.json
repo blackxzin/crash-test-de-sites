@@ -1,0 +1,14 @@
+{
+  "name": "crash-test",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node servidor.mjs",
+    "test": "node --test testes/"
+  },
+  "dependencies": {
+    "@fontsource-variable/funnel-display": "^6.0.0",
+    "@fontsource-variable/funnel-sans": "^6.0.0",
+    "playwright-core": "1.66.0"
+  }
+}

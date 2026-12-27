@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Crash test de sites</title>
+<style>
+@font-face{font-family:Titulo;src:url(/titulo.woff2) format("woff2");font-weight:300 800;font-display:swap}
+@font-face{font-family:Texto;src:url(/texto.woff2) format("woff2");font-weight:300 800;font-display:swap}
+:root{--noite:#080b12;--chapa:#141a27;--luz:#f5f1e6;--olho:#ffc85c;--leitor:#70d0ff;--codigo:#ff8ac4;--bom:#8df0b0;--ruim:#ff7a66;--sai:cubic-bezier(.23,1,.32,1);color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html{background:var(--noite)}body{margin:0;color:var(--luz);font:18px/1.5 Texto,system-ui,sans-serif;overflow-x:hidden}
+#ceu{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+h1,h2,h3,.placar{font-family:Titulo,system-ui,sans-serif;font-weight:560;letter-spacing:-.035em;line-height:1;margin:0;text-wrap:balance}
+h1{font-size:clamp(44px,6.5vw,112px);line-height:.95}h2{font-size:clamp(34px,4.4vw,70px)}
+.bater,a.bt{display:inline-block;border:0;background:var(--luz);color:var(--noite);font:600 20px/1 Texto,sans-serif;padding:21px 32px;border-radius:99px;cursor:pointer;text-decoration:none;transition:transform 160ms var(--sai)}
+.bater:active,a.bt:active{transform:scale(.97)}.bater:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--luz);outline-offset:4px}
+main{max-width:1560px;margin:0 auto;padding:0 40px}
+.capa{height:100dvh;min-height:680px;position:relative;padding:44px 0}
+.capa h1{position:relative;max-width:8.6em}
+.pe{position:absolute;left:0;bottom:48px;width:min(400px,30%)}.pe p{margin:0 0 28px;font-size:20px;line-height:1.45}
+.astro{position:absolute;background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer;border-radius:50%;aspect-ratio:1;-webkit-tap-highlight-color:transparent}
+.astro span{position:absolute;left:50%;top:91%;transform:translateX(-50%);width:max-content;max-width:250px;text-align:center;font-size:17px;line-height:1.35}
+.astro b{display:block;font:560 27px/1.15 Titulo,sans-serif;letter-spacing:-.02em}
+.astro.olho{width:min(33vw,58vh);right:-1%;top:3%}.astro.leitor{width:min(24vw,43vh);left:35%;top:43%}.astro.codigo{width:min(20vw,36vh);right:9%;bottom:9%}
+.olho b,#a-olho h3{color:var(--olho)}.leitor b,#a-leitor h3{color:var(--leitor)}.codigo b,#a-codigo h3{color:var(--codigo)}
+.jeitos{padding:110px 0 120px}.tres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:40px}
+.folha{aspect-ratio:1024/700;border-radius:14px;overflow:hidden;position:relative;background:var(--chapa)}.folha img{width:100%;height:100%;display:block}
+.folha pre{margin:0;padding:18px 20px;font:12px/1.55 ui-monospace,monospace;color:var(--codigo);white-space:pre-wrap;word-break:break-all}
+.so-campos img{opacity:.09;filter:grayscale(1)}.so-campos b{position:absolute;background:var(--leitor);color:var(--noite);font-size:14px;font-weight:600;line-height:1;display:grid;place-items:center;border-radius:4px}
+.tres p{margin:16px 0 0;font-size:19px;line-height:1.4;max-width:25em}
+.batendo .capa,.batendo .jeitos{display:none}
+.topo{display:none;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:end;padding:40px 0 18px}.batendo .topo{display:grid}
+#missao{margin:0;font-size:19px;line-height:1.4}
+.paineis{display:none;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;position:relative}.batendo .paineis{display:grid}
+.painel{transition:opacity 500ms ease}.painel header{display:grid;grid-template-columns:min(44%,190px) minmax(0,1fr);gap:16px;align-items:center;min-height:190px}
+.ninho{aspect-ratio:1}.painel h3{font-size:30px}.passo{margin:8px 0 0;font-size:18px;line-height:1.35;min-height:4.05em;overflow-wrap:anywhere}
+.vidro{aspect-ratio:1024/700;background:var(--chapa);position:relative;overflow:hidden;border-radius:14px}.vidro img{width:100%;height:100%;display:block}.vidro img:not([src]){visibility:hidden}
+.rastro{position:absolute;inset:0;width:100%;height:100%}.rastro polyline{fill:none;stroke:#080b12;stroke-width:4;stroke-linejoin:round;stroke-dasharray:1 11;stroke-linecap:round}
+.rastro path{stroke:#080b12;stroke-width:4;paint-order:stroke}#a-olho path{fill:var(--olho)}#a-leitor path{fill:var(--leitor)}#a-codigo path{fill:var(--codigo)}.rastro path.erro{fill:var(--ruim)}
+.selo{margin:14px 0 0;font:560 27px/1.15 Titulo,sans-serif;letter-spacing:-.02em;min-height:1.15em}.painel[data-v] .selo{color:var(--ruim)}.painel[data-v=cumpriu] .selo{color:var(--bom)}
+#nucleo{display:none;position:absolute;left:50%;top:50%;width:min(70vw,460px);aspect-ratio:1;transform:translate(-50%,-50%);pointer-events:none}
+[data-fase=conserto] #nucleo{display:block}[data-fase=conserto] .painel{opacity:.1}
+section.parte{padding:130px 0 0}
+.placares{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:34px}
+.placar{display:block;font-size:clamp(60px,11vw,184px);font-variant-numeric:tabular-nums}.placar.ruim{color:var(--ruim)}.placar.bom{color:var(--bom)}.placares p{margin:10px 0 0;font-size:20px;line-height:1.35;max-width:18em}
+#laudo{list-style:none;margin:38px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#laudo li{background:var(--chapa);border-radius:14px;padding:26px 28px 28px}#laudo b{display:block;font:540 25px/1.2 Titulo,sans-serif;letter-spacing:-.02em;margin-bottom:10px}
+.comparar{position:relative;margin-top:34px;aspect-ratio:1024/700;border-radius:14px;overflow:hidden;background:var(--chapa)}
+.comparar img{position:absolute;inset:0;width:100%;height:100%}#depois{clip-path:inset(0 0 0 var(--corte,50%))}
+.comparar i{position:absolute;top:0;bottom:0;left:var(--corte,50%);width:6px;margin-left:-3px;background:var(--noite)}
+.comparar span{position:absolute;bottom:18px;background:var(--noite);padding:9px 17px;border-radius:99px;font-weight:600}.comparar span:first-of-type{left:18px}.comparar span:last-of-type{right:18px}
+.comparar input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0}.comparar:has(input:focus-visible){outline:3px solid var(--luz);outline-offset:4px}
+.texto{margin:16px 0 0;font-size:20px}.acoes{display:flex;gap:12px;flex-wrap:wrap;padding:60px 0 100px}
+#aviso{font-weight:600;color:var(--ruim);margin:14px 0 0}
+@media(max-width:900px){main{padding:0 20px}.capa{height:auto;min-height:100dvh;padding:32px 0 60px;display:flex;flex-direction:column}.pe{position:static;width:auto;margin-top:22px}.pe .bater{width:100%}.ceu3{position:relative;height:118vw;margin-top:26px}
+.astro.olho{width:58vw;right:-3vw;top:0}.astro.leitor{width:44vw;left:-3vw;top:27vw}.astro.codigo{width:38vw;right:4vw;top:70vw;bottom:auto}.astro span{font-size:15px;max-width:40vw}.astro b{font-size:22px}
+.jeitos{padding:50px 0 90px}.tres,.topo,.paineis,#laudo{grid-template-columns:minmax(0,1fr)}.tres,.paineis{gap:44px}.topo{gap:12px;padding-top:28px}.painel header{min-height:0;grid-template-columns:130px minmax(0,1fr);margin-bottom:10px}#nucleo{top:210px}.placares{gap:10px}.placar{font-size:16vw}.placares p{font-size:16px}section.parte{padding-top:90px}#laudo li{padding:22px}}
+@media(prefers-reduced-motion:reduce){*{transition-duration:0s!important}}
+</style>
+<body>
+<canvas id="ceu" aria-hidden="true"></canvas>
+<main>
+  <div class="capa">
+    <h1>Seu site aguenta um agente de IA?</h1>
+    <div class="pe"><p>Três agentes tentam marcar um horário numa barbearia fictícia. O servidor diz quem conseguiu mesmo. A IA conserta o site e o teste roda de novo.</p><button class="bater">Começar o teste</button></div>
+    <div class="ceu3">
+      <button class="astro olho" data-a="olho"><span><b>Olho</b>Só vê a imagem da tela</span></button>
+      <button class="astro leitor" data-a="leitor"><span><b>Leitor</b>Ouve a estrutura da página</span></button>
+      <button class="astro codigo" data-a="codigo"><span><b>Código</b>Lê o HTML cru</span></button>
+    </div>
+  </div>
+  <section class="jeitos"><h2>O mesmo site, visto por cada um</h2><div class="tres">
+    <div><div class="folha"><img src="/site.webp" alt="A página da barbearia, com serviços, calendário e horários"></div><p>O Olho enxerga tudo, mas acredita no “Obrigado!” que a página mostra até quando o servidor recusa.</p></div>
+    <div><div class="folha so-campos"><img src="/site.webp" alt=""><b style="left:51.0%;top:35.9%;width:42.8%;height:5.8%">campo sem nome</b><b style="left:51.0%;top:43.4%;width:42.8%;height:5.8%">campo sem nome</b></div><p>O Leitor só encontra dois campos sem nome. Serviços, dias e horários não existem para ele.</p></div>
+    <div><div class="folha"><pre>&lt;div class="topo">Navalha 1987&lt;small>Barbearia fictícia. Rua das Acácias, 40&lt;/small>&lt;/div>
+&lt;div class="miolo">
+  &lt;div>
+    &lt;div class="t">O que vai ser?&lt;/div>
+    &lt;div class="serv" data-s="corte">Corte, 45 reais&lt;/div>
+    &lt;div class="serv" data-s="barba">Barba, 35 reais&lt;/div>
+    &lt;div class="serv" data-s="corte e barba">Corte e barba, 70 reais&lt;/div>
+    &lt;div class="t">Janeiro de 2027&lt;/div>
+    &lt;div class="cal">&lt;/div>
+  &lt;/div>
+  &lt;div>
+    &lt;div class="t">Horário&lt;/div>
+    &lt;div class="hs">&lt;/div>
+    &lt;div class="t">Você&lt;/div>
+    &lt;input class="c" id="a1">
+    &lt;input class="c" id="a2">
+    &lt;div class="ok">&lt;svg width="26" height="26" viewBox="0 0 26 26">&lt;path d="M4 14l6 6L22 6" fill="none" stroke="#fff" stroke-width="4"/>&lt;/svg>&lt;/div>
+    &lt;div class="msg">&lt;/div>
+  &lt;/div>
+&lt;/div></pre></div><p>O Código acha cada pedaço pelo HTML, preenche tudo e também cai no “Obrigado!”.</p></div>
+  </div></section>
+  <div class="topo"><h2 id="fase" role="status"></h2><p id="missao"></p></div>
+  <div class="paineis"><div id="paineis" style="display:contents"></div><div id="nucleo"></div></div>
+  <p id="aviso" role="alert"></p>
+  <section class="parte" id="p-laudo" hidden><h2>O que quebrava e o que mudou</h2><ul id="laudo"></ul></section>
+  <section class="parte" id="p-comparar" hidden><h2>Quase nada muda para quem olha</h2><p class="texto" id="mudou"></p>
+    <div class="comparar"><img id="antes" alt="Site antes do conserto"><img id="depois" alt="Site depois do conserto"><i></i><span>Antes</span><span>Depois</span><input type="range" min="0" max="100" value="50" aria-label="Comparar antes e depois"></div></section>
+  <section class="parte" id="p-placar" hidden><h2>Quantos cumpriram a missão</h2><div class="placares"><div><b class="placar" id="n-primeira">·</b><p id="t-primeira">Site original</p></div><div><b class="placar" id="n-segunda">·</b><p>Mesma missão, site consertado</p></div><div><b class="placar" id="n-surpresa">·</b><p>Missão surpresa, que o conserto nunca viu</p></div></div>
+    <div class="acoes" id="acoes" hidden><a class="bt" href="/site-consertado.html" download>Baixar o site consertado</a><button class="bater">Bater de novo</button></div></section>
+</main>
+<script type="module">
+import { montar } from '/estrelas.js'
+const $ = i => document.getElementById(i)
+const AG = { olho: 'Olho', leitor: 'Leitor', codigo: 'Código' }
+const FASES = { primeira: 'Primeira batida', conserto: 'Consertando o site', segunda: 'Segunda batida', surpresa: 'Missão surpresa', fim: 'Teste concluído' }
+const SELO = { cumpriu: 'Cumpriu a missão', enganado: 'Achou que cumpriu', travou: 'Travou' }
+$('paineis').innerHTML = Object.entries(AG).map(([k, n]) => `<article class="painel" id="a-${k}"><header><div class="ninho"></div><div><h3>${n}</h3><p class="passo"></p></div></header><div class="vidro"><img alt="Tela do agente ${n}"><svg class="rastro" viewBox="0 0 1024 700" aria-hidden="true"></svg></div><p class="selo"></p></article>`).join('')
+const corpo = document.body
+const estrelas = montar($('ceu'), id => corpo.dataset.fase === 'conserto' ? $('nucleo') : corpo.classList.contains('batendo') ? document.querySelector(`#a-${id} .ninho`) : document.querySelector(`.astro.${id}`))
+document.querySelectorAll('.astro').forEach(b => { b.onclick = () => estrelas.falar(b.dataset.a) })
+// Na abertura, uma estrela pisca de cada vez.
+let vez = 0; setInterval(() => { if (!corpo.classList.contains('batendo') && !document.hidden) estrelas.falar(Object.keys(AG)[vez++ % 3]) }, 2600)
+const todas = h => { for (const a in AG) estrelas.humor(a, h) }
+const rastros = {}
+function pisar (e) {
+  if (!e.ponto) return
+  const r = rastros[e.agente] ??= []; r.push([...e.ponto, e.erro])
+  const xy = r.map(([x, y]) => [Math.round(x * 1024), Math.round(y * 700)])
+  painel(e.agente).querySelector('.rastro').innerHTML = `<polyline points="${xy.join(' ')}"/>` + xy.map(([x, y], i) => { const g = i === xy.length - 1 ? 34 : 19, c = g * .2; return `<path${r[i][2] ? ' class="erro"' : ''} d="M${x} ${y - g}Q${x + c} ${y - c} ${x + g} ${y}Q${x + c} ${y + c} ${x} ${y + g}Q${x - c} ${y + c} ${x - g} ${y}Q${x - c} ${y - c} ${x} ${y - g}Z"/>` }).join('')
+}
+const painel = a => $('a-' + a)
+const limpar = () => { for (const a in AG) { rastros[a] = []; delete painel(a).dataset.v; painel(a).querySelector('.selo').textContent = ''; estrelas.humor(a, 'atenta'); painel(a).querySelector('.rastro').replaceChildren(); painel(a).querySelector('.passo').textContent = 'Abrindo o site' } }
+const chegar = { tela: e => { painel(e.agente).querySelector('img').src = 'data:image/jpeg;base64,' + e.img },
+  comeco: () => { document.body.classList.add('batendo'); $('aviso').textContent = ''; for (const i of ['p-laudo', 'p-comparar', 'p-placar', 'acoes']) $(i).hidden = true; for (const f of ['primeira', 'segunda', 'surpresa']) { $('n-' + f).textContent = '·'; $('n-' + f).className = 'placar' } document.querySelectorAll('.bater').forEach(b => { b.disabled = true }) },
+  fase: e => { corpo.dataset.fase = e.fase; if (e.fase === 'conserto') todas('fundida'); if (e.fase === 'fim') todas('cumpriu'); $('fase').textContent = FASES[e.fase]; if (e.missao) $('missao').textContent = e.fase === 'conserto' ? 'A IA lê os relatos, o HTML e a resposta do servidor. Leva cerca de meio minuto.' : e.missao; if (/primeira|segunda|surpresa/.test(e.fase)) limpar()
+    if (e.fase === 'fim') { $('missao').textContent = `Tudo em ${e.segundos} segundos. O resultado está abaixo.`; $('acoes').hidden = false; document.querySelectorAll('.bater').forEach(b => { b.disabled = false }) } },
+  passo: e => { painel(e.agente).querySelector('.passo').textContent = e.erro ? `${e.nota}: ${e.erro}` : e.nota; pisar(e); if (!e.replay) estrelas.falar(e.agente, e.erro) },
+  fim: e => { const p = painel(e.agente); p.querySelector('.selo').textContent = SELO[e.veredito]; p.dataset.v = e.veredito; p.querySelector('.passo').textContent = e.motivo; estrelas.humor(e.agente, e.veredito) },
+  placar: e => { $('p-placar').hidden = false; $('n-' + e.fase).textContent = `${e.cumpriram}/3`; $('n-' + e.fase).className = 'placar ' + (e.cumpriram === 3 ? 'bom' : 'ruim'); if (e.fase === 'primeira') $('t-primeira').textContent = e.enganados ? `Site original. ${e.enganados} ${e.enganados > 1 ? 'acharam' : 'achou'} que tinha dado certo` : 'Site original' },
+  laudo: e => { $('laudo').replaceChildren(...e.laudo.map(l => { const li = document.createElement('li'), b = document.createElement('b'), s = document.createElement('span'); b.textContent = l.defeito; s.textContent = l.mudanca; li.append(b, s); return li })); $('antes').src = 'data:image/jpeg;base64,' + e.antes; $('depois').src = 'data:image/jpeg;base64,' + e.depois; $('mudou').textContent = `${(e.mudou * 100).toFixed(1).replace('.', ',')}% dos pontos da primeira tela mudaram. Arraste para comparar.`; $('p-laudo').hidden = $('p-comparar').hidden = false },
+  erro: e => { corpo.dataset.fase = 'erro'; $('aviso').textContent = e.texto; document.querySelectorAll('.bater').forEach(b => { b.disabled = false }) } }
+const canal = new EventSource('/eventos')
+canal.onmessage = m => { const e = JSON.parse(m.data); chegar[e.tipo]?.(e) }
+document.querySelectorAll('.bater').forEach(b => { b.onclick = async () => { scrollTo({ top: 0 }); const r = await fetch('/bater', { method: 'POST' }).catch(() => null); if (!r?.ok) $('aviso').textContent = 'Não consegui começar. Tente de novo.' } })
+document.querySelector('.comparar input').oninput = e => e.target.parentElement.style.setProperty('--corte', e.target.value + '%')
+</script>
+</body>
+</html>
